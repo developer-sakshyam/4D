@@ -27,8 +27,8 @@ button { color: inherit; }
 .site-header { position: sticky; z-index: 100; top: 0; display: flex; min-height: var(--header-height); align-items: center; justify-content: space-between; gap: clamp(.75rem,2vw,2rem); padding-inline: var(--gutter); border-bottom: 1px solid transparent; color: var(--ink); background: transparent; transition: background-color 220ms ease, border-color 220ms ease, box-shadow 220ms ease; }
 .site-header--solid { border-color: var(--line); background: color-mix(in srgb, var(--page) 94%, transparent); box-shadow: 0 8px 30px rgba(0,0,0,.06); }
 .brand-lockup { display: inline-flex; min-height: 44px; flex: 0 0 auto; align-items: center; gap: .72rem; white-space: nowrap; }
-.brand-mark { display: grid; width: 3.35rem; height: 3.35rem; place-items: center; border: 1px solid var(--line-strong); color: var(--accent); background: #f5f5f5; padding: .15rem; transition: transform 180ms ease, color 180ms ease, border-color 180ms ease; }
-.brand-lockup:hover .brand-mark { transform: rotate(-5deg); border-color: var(--accent); }
+.brand-mark { display: grid; width: 3.35rem; height: 3.35rem; place-items: center; border: 0; background: transparent; padding: 0; transition: transform 180ms ease; }
+.brand-lockup:hover .brand-mark { transform: rotate(-5deg); }
 .brand-wordmark { font-size: .76rem; font-weight: 740; letter-spacing: .095em; }
 .brand-wordmark b, .footer-brand span { color: var(--accent); font-weight: 650; }
 .main-nav-layout { display: flex; min-width: 0; max-width: 48rem; flex: 1 1 auto; justify-content: center; align-items: center; }

@@ -113,13 +113,13 @@ export function DigitalSafetyAssistant() {
         controller.signal,
       )
       if (!accumulated.trim()) {
-        throw new AssistantRequestError('CYBERCHINO returned an empty response. Please try again.', true)
+        throw new AssistantRequestError('CYBERचिनो returned an empty response. Please try again.', true)
       }
       setMessages([...conversation, { role: 'assistant', content: accumulated }])
     } catch (failure) {
       if (controller.signal.aborted) return
       setMessages(conversation)
-      const msg = failure instanceof Error ? failure.message : 'CYBERCHINO is temporarily unreachable. Please try again.'
+      const msg = failure instanceof Error ? failure.message : 'CYBERचिनो is temporarily unreachable. Please try again.'
       const retryable = failure instanceof AssistantRequestError ? failure.retryable : true
       setError(msg)
       setErrorRetryable(retryable)
@@ -172,8 +172,8 @@ export function DigitalSafetyAssistant() {
       onClick={() => isOpen ? closePanel() : showPanel()}
       aria-expanded={isOpen}
       aria-controls="safety-assistant-panel"
-      aria-label={isOpen ? 'Close CYBERCHINO' : 'Open CYBERCHINO'}
-      title="CYBERCHINO"
+      aria-label={isOpen ? 'Close CYBERचिनो' : 'Open CYBERचिनो'}
+      title="CYBERचिनो"
     >
       <img className="safety-assistant__logo-img" src={officialLogo} alt="" aria-hidden="true" />
       <i className="safety-assistant__status-dot" aria-hidden="true" />
@@ -181,16 +181,16 @@ export function DigitalSafetyAssistant() {
 
     <section ref={panelRef} id="safety-assistant-panel" className="safety-assistant__panel" role="dialog" aria-modal="true" aria-labelledby="safety-assistant-title" aria-hidden={!isOpen} inert={!isOpen} onKeyDown={trapPanelFocus}>
       <header className="safety-assistant__header">
-        <div className="safety-assistant__identity"><span className="safety-assistant__seal"><img src={officialLogo} alt="" aria-hidden="true" /><i /></span><div><p>CYBERCHINO INTELLIGENCE</p><h2 id="safety-assistant-title">CYBERCHINO</h2></div></div>
-        <button className="safety-assistant__close" type="button" aria-label="Close CYBERCHINO" onClick={closePanel}><X size={19} /></button>
+        <div className="safety-assistant__identity"><span className="safety-assistant__seal"><img src={officialLogo} alt="" aria-hidden="true" /><i /></span><div><p>CYBERचिनो INTELLIGENCE</p><h2 id="safety-assistant-title">CYBERचिनो</h2></div></div>
+        <button className="safety-assistant__close" type="button" aria-label="Close CYBERचिनो" onClick={closePanel}><X size={19} /></button>
       </header>
       <div className="safety-assistant__privacy">Do not share passwords, OTPs, PINs, or banking details. This assistant does not store chat transcripts.</div>
       <div className="safety-assistant__messages" ref={listRef} aria-live="polite" aria-relevant="additions text">
-        {messages.length === 0 ? <div className="safety-assistant__welcome safety-assistant__enter"><span className="safety-assistant__welcome-index">01 / CYBERCHINO INTELLIGENCE</span><h3>Ask CYBERCHINO about online safety.</h3><p>Get help with suspicious URLs, QR codes, payment screenshots, Scam DNA matches, or Nepal cybercrime reporting in English, Nepali, or Romanized Nepali.</p></div> : <div className="safety-assistant__thread">{messages.map((message, index) => <article className={`safety-assistant__message safety-assistant__message--${message.role}`} key={`${index}-${message.role}`}>
-          {message.role === 'assistant' && <div className="safety-assistant__message-label"><img src={officialLogo} alt="" aria-hidden="true" /> CYBERCHINO</div>}
-          <p>{message.content ? <MessageText content={message.content} /> : 'CYBERCHINO is thinking…'}</p>
+        {messages.length === 0 ? <div className="safety-assistant__welcome safety-assistant__enter"><span className="safety-assistant__welcome-index">01 / CYBERचिनो INTELLIGENCE</span><h3>Ask CYBERचिनो about online safety.</h3><p>Get help with suspicious URLs, QR codes, payment screenshots, Scam DNA matches, or Nepal cybercrime reporting in English, Nepali, or Romanized Nepali.</p></div> : <div className="safety-assistant__thread">{messages.map((message, index) => <article className={`safety-assistant__message safety-assistant__message--${message.role}`} key={`${index}-${message.role}`}>
+          {message.role === 'assistant' && <div className="safety-assistant__message-label"><img src={officialLogo} alt="" aria-hidden="true" /> CYBERचिनो</div>}
+          <p>{message.content ? <MessageText content={message.content} /> : 'CYBERचिनो is thinking…'}</p>
         </article>)}
-          {isSending && <div className="safety-assistant__typing" role="status" aria-label="CYBERCHINO is generating a response"><span /><span /><span /><small>CYBERCHINO is responding…</small></div>}
+          {isSending && <div className="safety-assistant__typing" role="status" aria-label="CYBERचिनो is generating a response"><span /><span /><span /><small>CYBERचिनो is responding…</small></div>}
           {error && <div className="safety-assistant__error" role="alert"><p>{error}</p>{errorRetryable && <button type="button" onClick={retryLastMessage} disabled={isSending}>Retry</button>}</div>}
         </div>}
       </div>

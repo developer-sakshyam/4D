@@ -16,32 +16,8 @@ const toolLinks = [
   ['03', 'Fake Payment Screenshot Analyzer', 'Review what a screenshot can and cannot establish.', '/resources#fake-payment'],
 ]
 
-function SchematicNetwork() {
-  return <figure className="home-network" aria-labelledby="network-caption">
-    <div className="home-network__top"><span>INTELLIGENCE / MODEL</span><span>01 — 05</span></div>
-    <svg className="home-network__svg" viewBox="0 0 600 470" role="img" aria-labelledby="network-title network-desc">
-      <title id="network-title">Schematic relationship model</title>
-      <desc id="network-desc">A conceptual diagram showing how reports, domains, platforms, payment identifiers and tactics may be examined as related entity types. It contains no incident data.</desc>
-      <g className="home-network__edges" fill="none">
-        <path d="M300 234 132 112M300 234 465 105M300 234 500 330M300 234 117 354M132 112 465 105M465 105 500 330M500 330 117 354M117 354 132 112" />
-        <path d="M300 234 300 55M300 234 300 415M132 112 117 354M465 105 117 354" />
-      </g>
-      <g className="home-network__nodes">
-        <g className="home-network__node home-network__node--core" transform="translate(300 234)"><circle r="54"/><circle className="home-network__inner" r="43"/><text textAnchor="middle" y="-3">RELATION</text><text textAnchor="middle" y="13">MODEL</text></g>
-        <g className="home-network__node" transform="translate(132 112)"><circle r="27"/><text textAnchor="middle" y="4">REPORT</text></g>
-        <g className="home-network__node" transform="translate(465 105)"><circle r="27"/><text textAnchor="middle" y="4">DOMAIN</text></g>
-        <g className="home-network__node" transform="translate(500 330)"><circle r="27"/><text textAnchor="middle" y="4">PAYMENT</text></g>
-        <g className="home-network__node" transform="translate(117 354)"><circle r="27"/><text textAnchor="middle" y="4">TACTIC</text></g>
-        <g className="home-network__node" transform="translate(300 55)"><circle r="21"/><text textAnchor="middle" y="4">PLATFORM</text></g>
-        <g className="home-network__node" transform="translate(300 415)"><circle r="21"/><text textAnchor="middle" y="4">IDENTIFIER</text></g>
-      </g>
-    </svg>
-    <figcaption id="network-caption"><strong>SCHEMATIC / ENTITY TYPES ONLY</strong><span>No incident data shown</span></figcaption>
-  </figure>
-}
-
 function HomeFooter() {
-  return <footer className="site-footer"><a className="footer-brand" href="/">CYBERCHINO</a><span>CYBERSECURITY / DIGITAL SAFETY</span><a className="footer-top" href="#top">BACK TO TOP <ArrowRight size={14} aria-hidden="true" /></a></footer>
+  return <footer className="site-footer"><a className="footer-brand" href="/">CYBERचिनो</a><span>CYBERSECURITY / DIGITAL SAFETY</span><a className="footer-top" href="#top">BACK TO TOP <ArrowRight size={14} aria-hidden="true" /></a></footer>
 }
 
 export function HomePage() {
@@ -284,7 +260,7 @@ export function HomePage() {
     <main id="main-content" className="home-v2" tabIndex={-1} ref={pageRef}>
       <section className="home-v2__hero" aria-labelledby="home-title">
         <div className="home-v2__hero-copy">
-          <div className="home-v2__eyebrow home-v2__hero-meta"><span>CYBERCHINO</span><i /> <span>DIGITAL SAFETY</span></div>
+          <div className="home-v2__eyebrow home-v2__hero-meta"><span>CYBERचिनो</span><i /> <span>DIGITAL SAFETY</span></div>
           <h1 id="home-title" className="home-v2__headline"><span data-home-line>SEE THE PATTERN.</span><span data-home-line>STOP THE <em>SCAM.</em></span></h1>
           <p className="home-v2__intro" data-home-intro>Understand suspicious activity, uncover scam connections and make safer decisions in Nepal&apos;s digital world.</p>
           <div className="home-v2__actions" data-home-actions>
@@ -327,7 +303,7 @@ export function HomePage() {
         <div className="home-v2__assistant-layout"><div><p className="home-v2__eyebrow">GUIDANCE WHEN YOU NEED IT</p><h2>Make the next<br />step <em>clearer.</em></h2></div><div className="home-v2__assistant-copy"><p className="home-v2__body">Ask general cybersecurity questions and get Nepal-focused digital safety guidance, including how to find the official Cyber Bureau complaint instructions. The assistant does not submit complaints or guarantee recovery.</p><button type="button" className="home-v2__text-link home-v2__assistant-open" onClick={() => openDigitalSafetyAssistant('How can I stay safer online?')}>Ask the Safety Assistant <MessageCircle size={16} /></button></div></div>
       </section>
 
-      <section className="home-v2__final" data-home-reveal><div><span className="home-v2__eyebrow">CYBERCHINO / DIGITAL SAFETY</span><h2>See more clearly.<br /><em>Choose your next step.</em></h2></div><div className="home-v2__final-actions"><CyberButton className="home-v2__button home-v2__button--primary" href="/scam-dna">Explore Scam Intelligence <ArrowRight size={17} /></CyberButton><a href="/community-reports">Browse community reports <ExternalLink size={15} /></a></div></section>
+      <section className="home-v2__final" data-home-reveal><div><span className="home-v2__eyebrow">CYBERचिनो / DIGITAL SAFETY</span><h2>See more clearly.<br /><em>Choose your next step.</em></h2></div><div className="home-v2__final-actions"><CyberButton className="home-v2__button home-v2__button--primary" href="/scam-dna">Explore Scam Intelligence <ArrowRight size={17} /></CyberButton><a href="/community-reports">Browse community reports <ExternalLink size={15} /></a></div></section>
     </main>
     <HomeFooter />
   </>

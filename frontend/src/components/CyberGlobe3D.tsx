@@ -352,7 +352,7 @@ export function CyberGlobe3D() {
         </div>
       )}
       <div className="cyber-globe-3d__caption">
-        <span>CYBERCHINO / THREAT NETWORK</span>
+        <span>CYBERचिनो / THREAT NETWORK</span>
         <span>LIVE 3D</span>
       </div>
     </div>

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { ArrowRight, Check, ChevronDown, LockKeyhole, ShieldAlert, ShieldCheck } from 'lucide-react'
+import { ArrowRight, Check, ChevronDown, LockKeyhole, ShieldCheck } from 'lucide-react'
 import { CyberButton } from '../components/CyberButton'
 import {
   getBillingPlans,
@@ -19,12 +19,8 @@ gsap.registerPlugin(useGSAP, ScrollTrigger)
 
 const FAQ_ITEMS = [
   {
-    q: 'What happens after 3 free scans?',
-    a: 'Your third completed scan displays its full result and saves to your account. Afterwards, additional Scam Analyzer scans pause until the next monthly reset or until you upgrade to Premium.',
-  },
-  {
-    q: 'When does my free scan allowance reset?',
-    a: 'Free monthly scan counts reset automatically on the 1st of every calendar month at 00:00 in Asia/Kathmandu time. Logging out or switching devices never resets usage.',
+    q: 'Are basic Scam Analyzer scans really unlimited on the Free plan?',
+    a: 'Yes. Every user can run unlimited basic URL, QR code, and fake payment screenshot analyses on the Free plan with no monthly cap.',
   },
   {
     q: 'Can I upgrade at any time?',
@@ -32,7 +28,7 @@ const FAQ_ITEMS = [
   },
   {
     q: 'What happens when my subscription expires?',
-    a: 'When an active Premium period ends, your account automatically reverts to the Free plan (3 completed scans per calendar month). Your saved reports and analysis history remain preserved.',
+    a: 'When an active Premium period ends, your account automatically reverts to the Free plan with unlimited basic analyses. Your saved reports and analysis history remain preserved.',
   },
   {
     q: 'Is payment verified securely?',
@@ -69,7 +65,6 @@ export function BusinessPage({ user }: { user: DemoUser | null }) {
   const [openFaq, setOpenFaq] = useState<number | null>(0)
 
   const params = new URLSearchParams(window.location.search)
-  const limitReached = params.get('reason') === 'limit_reached'
 
   useEffect(() => {
     const controller = new AbortController()
@@ -183,19 +178,6 @@ export function BusinessPage({ user }: { user: DemoUser | null }) {
         <div className="page-marker"><span>CN</span><span>MEMBERSHIP / PRICING</span><i /></div>
 
         <div className="biz-shell" ref={rootRef}>
-          {limitReached && (
-            <div className="biz-limit-banner" role="alert">
-              <ShieldAlert size={18} aria-hidden="true" />
-              <div>
-                <strong>Your 3 monthly free scans are used.</strong>
-                <p>
-                  Your latest scan result was saved to your history. Upgrade to Premium for unlimited Scam Analyzer scans,
-                  or wait until your free allowance resets on {formatNepalDate(billing?.next_reset_at)} (Asia/Kathmandu).
-                </p>
-              </div>
-            </div>
-          )}
-
           {/* A. Hero */}
           <header className="biz-hero">
             <div>
@@ -204,7 +186,7 @@ export function BusinessPage({ user }: { user: DemoUser | null }) {
                 Your digital safety shouldn&rsquo;t have a <em>scan limit.</em>
               </h1>
               <p className="biz-lede">
-                Keep uninterrupted access to CYBERCHINO&rsquo;s URL, QR, and payment screenshot analyzers,
+                Keep uninterrupted access to CYBERचिनो&rsquo;s URL, QR, and payment screenshot analyzers,
                 backed by historical Scam DNA matching and your personal analysis history.
               </p>
               <div className="biz-hero-actions">
@@ -224,22 +206,22 @@ export function BusinessPage({ user }: { user: DemoUser | null }) {
               {billing ? (
                 <>
                   <div className="biz-status-metric">
-                    <strong>{billing.is_premium ? 'Unlimited' : `${billing.scans_remaining ?? 0} / ${billing.monthly_scan_limit ?? 3}`}</strong>
-                    <span>{billing.is_premium ? `Expires ${formatNepalDate(billing.expires_at)}` : 'Free scans remaining this month'}</span>
+                    <strong>Unlimited</strong>
+                    <span>{billing.is_premium ? `Expires ${formatNepalDate(billing.expires_at)}` : 'Unlimited basic URL, QR & payment screenshot analyses'}</span>
                   </div>
                   <p className="biz-status-foot">
                     {billing.is_premium
                       ? `Plan: ${billing.plan_name}`
-                      : `${billing.scans_used} of ${billing.monthly_scan_limit ?? 3} used · Resets ${formatNepalDate(billing.next_reset_at)} (NPT)`}
+                      : 'Free plan active — upgrade anytime for full breakdowns & history.'}
                   </p>
                 </>
               ) : (
                 <>
                   <div className="biz-status-metric">
-                    <strong>3 / month</strong>
-                    <span>Free Scam Analyzer scans per signed-in account</span>
+                    <strong>Unlimited</strong>
+                    <span>Basic Scam Analyzer checks on the Free plan</span>
                   </div>
-                  <p className="biz-status-foot">Sign in to track your personal allowance and upgrade.</p>
+                  <p className="biz-status-foot">Sign in to save personal analysis history and manage plans.</p>
                 </>
               )}
             </aside>
@@ -299,7 +281,7 @@ export function BusinessPage({ user }: { user: DemoUser | null }) {
                   <p>Essential checks for occasional suspicious links and receipts.</p>
                 </div>
                 <ul className="biz-plan__list">
-                  <li><Check size={14} aria-hidden="true" /> 3 Scam Analyzer scans per month (Asia/Kathmandu reset)</li>
+                  <li><Check size={14} aria-hidden="true" /> Unlimited basic URL, QR &amp; payment screenshot analyses</li>
                   <li><Check size={14} aria-hidden="true" /> Existing URL, QR &amp; payment screenshot analysis results</li>
                   <li><Check size={14} aria-hidden="true" /> Public Community Reports feed</li>
                   <li><Check size={14} aria-hidden="true" /> Public Scam DNA intelligence</li>
@@ -375,7 +357,7 @@ export function BusinessPage({ user }: { user: DemoUser | null }) {
             <div className="biz-why-grid">
               <div>
                 <p className="biz-kicker">02 / WHY PREMIUM</p>
-                <h2 id="why-heading">Built for people who check more than three links a month.</h2>
+                <h2 id="why-heading">Deeper intelligence when you need more than basic checks.</h2>
                 <p className="biz-lede">
                   Every feature listed below is powered by our real backend inspection, OCR, and Scam DNA pipelines —
                   no fabricated scores or placeholder checks.
@@ -383,8 +365,8 @@ export function BusinessPage({ user }: { user: DemoUser | null }) {
               </div>
               <div className="biz-why-list">
                 <div>
-                  <strong>01 · Continuous scam analysis</strong>
-                  <p>Check suspicious URLs, decoded QR codes, and payment screenshots without hitting the monthly 3-scan cap.</p>
+                  <strong>01 · Unlimited scam analysis</strong>
+                  <p>Check suspicious URLs, decoded QR codes, and payment screenshots with full available technical and evidence breakdowns.</p>
                 </div>
                 <div>
                   <strong>02 · Deeper Scam DNA intelligence</strong>
@@ -443,7 +425,7 @@ export function BusinessPage({ user }: { user: DemoUser | null }) {
         </div>
       </main>
       <footer className="site-footer">
-        <a className="footer-brand" href="/">CYBERCHINO</a>
+        <a className="footer-brand" href="/">CYBERचिनो</a>
         <span>CYBERSECURITY / DIGITAL SAFETY</span>
         <a className="footer-top" href="/#top">BACK TO TOP ↑</a>
       </footer>

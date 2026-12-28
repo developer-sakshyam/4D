@@ -25,7 +25,7 @@ export { ScamDnaPage } from './ScamDnaPage'
 export { UserDashboardPage } from './UserDashboardPage'
 
 function PageFooter() {
-  return <footer className="site-footer"><a className="footer-brand" href="/">CYBERCHINO</a><span>CYBERSECURITY / DIGITAL SAFETY</span><a className="footer-top" href="/#top">BACK TO TOP ↑</a></footer>
+  return <footer className="site-footer"><a className="footer-brand" href="/">CYBERचिनो</a><span>CYBERSECURITY / DIGITAL SAFETY</span><a className="footer-top" href="/#top">BACK TO TOP ↑</a></footer>
 }
 
 function PageFrame({ marker, children, className = '' }: { marker: string; children: ReactNode; className?: string }) {
@@ -180,11 +180,11 @@ export function LoginPage({ onLogin }: { onLogin: (user: DemoUser) => void }) {
     <main ref={pageRef} className="page-main feature-page login-page" id="main-content" tabIndex={-1}>
       <section className="login-experience" aria-labelledby="login-heading">
         <div className="login-brand-panel">
-          <a className="login-wordmark" href="/" aria-label="CYBERCHINO home">
+          <a className="login-wordmark" href="/" aria-label="CYBERचिनो home">
             <span className="login-wordmark__mark" aria-hidden="true">
               <img src={officialLogo} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }} />
             </span>
-            <span>CYBERCHINO</span>
+            <span>CYBERचिनो</span>
           </a>
           <div className="login-brand-copy">
             <p className="login-brand-kicker"><i aria-hidden="true" /> DIGITAL SAFETY / NEPAL</p>
@@ -207,7 +207,7 @@ export function LoginPage({ onLogin }: { onLogin: (user: DemoUser) => void }) {
             </div>
             <div className="login-signal__caption"><span>OBSERVE</span><i /><span>VERIFY</span><i /><span>PROTECT</span></div>
           </div>
-          <div className="login-brand-foot"><span>CYBERCHINO</span><span>ACCOUNT ACCESS / 01</span></div>
+          <div className="login-brand-foot"><span>CYBERचिनो</span><span>ACCOUNT ACCESS / 01</span></div>
         </div>
 
         <div className="login-form-panel">
@@ -316,8 +316,6 @@ export function ResourcesPage() {
   const [dnaError, setDnaError] = useState('')
   const [history, setHistory] = useState<SavedAnalysisSummary[]>([])
   const [billing, setBilling] = useState<BillingStatus | null>(null)
-  const [redirectNotice, setRedirectNotice] = useState('')
-  const redirectTimerRef = useRef<number | null>(null)
   const [cameraActive, setCameraActive] = useState(false)
   const [cameraError, setCameraError] = useState('')
   const videoRef = useRef<HTMLVideoElement | null>(null)
@@ -339,23 +337,11 @@ export function ResourcesPage() {
     loadHistory()
     if (res.billing) {
       setBilling(res.billing)
-      if (!res.billing.is_premium && res.billing.scans_remaining === 0) {
-        setRedirectNotice(
-          'You completed your 3rd and final free scan for this month. Your result is saved below — opening Plans & Pricing shortly…',
-        )
-        if (redirectTimerRef.current) window.clearTimeout(redirectTimerRef.current)
-        redirectTimerRef.current = window.setTimeout(() => {
-          window.location.assign('/business?reason=limit_reached')
-        }, 4500)
-      }
     }
   }
 
   useEffect(() => {
     loadHistory()
-    return () => {
-      if (redirectTimerRef.current) window.clearTimeout(redirectTimerRef.current)
-    }
   }, [])
 
   function stopCamera() {
@@ -638,23 +624,7 @@ export function ResourcesPage() {
     <div className="resources-workspace-page" ref={rootRef}>
       <div className="feature-hero resources-product-hero"><div><p className="eyebrow">RESOURCES / PRACTICAL AND HONEST</p><h1>Tools for a<br /><em>safer next step.</em></h1><p className="feature-lede">Inspect a link, decode a QR destination, or review the limits of a payment screenshot. Each tool states exactly what it can and cannot establish.</p></div><div className="resources-index">NEPAL<br />DIGITAL<br />SAFETY<br /><small>TOOLKIT / 03</small></div></div>
       <div className="resource-workspace resources-workspace-v2"><nav className="resource-menu" aria-label="Security tools">{resourceTools.map((item) => <button type="button" key={item.id} className={active === item.id ? 'resource-menu-item is-active' : 'resource-menu-item'} onClick={() => switchTool(item.id)} aria-current={active === item.id ? 'page' : undefined}><span>{item.number}</span><strong>{item.title}</strong><ArrowRight size={15} /></button>)}</nav>
-        <section id={active} className="resource-tool resources-tool-v2" aria-labelledby="resource-title" aria-live="polite" aria-busy={qrLoading}><header><span>RESOURCE / {selectedTool.number}</span><span>{billing ? (billing.is_premium ? `${billing.plan_name.toUpperCase()} · UNLIMITED` : `FREE PLAN · ${billing.scans_used}/${billing.monthly_scan_limit ?? 3} SCANS USED`) : 'LOCAL REVIEW / NO REPUTATION VERDICT'}</span></header><h2 id="resource-title">{selectedTool.title}</h2><p>{selectedTool.description}</p>
-          {billing && !billing.is_premium && billing.scans_remaining === 0 && (
-            <div className="tool-result resources-analysis-result resources-error" role="alert" style={{ marginBottom: '1rem' }}>
-              <ShieldAlert />
-              <div>
-                <strong>Monthly free scan allowance used (3/3).</strong>
-                <p>Upgrade to Premium for unlimited Scam Analyzer scans or wait for the monthly reset in Asia/Kathmandu time.</p>
-                <CyberButton className="action action--primary" href="/business?reason=limit_reached">View Premium plans <ArrowRight size={15} /></CyberButton>
-              </div>
-            </div>
-          )}
-          {redirectNotice && (
-            <div className="tool-result resources-analysis-result" role="status" style={{ marginBottom: '1rem' }}>
-              <ShieldCheck />
-              <p>{redirectNotice} <a href="/business?reason=limit_reached">Go now</a></p>
-            </div>
-          )}
+        <section id={active} className="resource-tool resources-tool-v2" aria-labelledby="resource-title" aria-live="polite" aria-busy={qrLoading}><header><span>RESOURCE / {selectedTool.number}</span><span>{billing ? (billing.is_premium ? `${billing.plan_name.toUpperCase()} · FULL ACCESS` : 'FREE PLAN · UNLIMITED BASIC') : 'LOCAL REVIEW / NO REPUTATION VERDICT'}</span></header><h2 id="resource-title">{selectedTool.title}</h2><p>{selectedTool.description}</p>
           {active === 'suspicious-url' && <form className="tool-form-block resources-form" onSubmit={analyzeUrl} noValidate><label className="field-label" htmlFor="resource-url">Website URL</label><input id="resource-url" type="text" inputMode="url" value={url} onChange={(event) => { setUrl(event.target.value); setUrlError(''); setUrlReview(null); setBundle(null); setDnaError('') }} placeholder="https://example.com or example.com" autoComplete="url" required /><p className="resources-field-note">Inspects DNS, HTTPS/TLS, redirects, and headers (SSRF-safe), compares against real Scam DNA records, and saves to your history when signed in.</p><CyberButton className="action action--primary" type="submit" disabled={dnaLoading}>{dnaLoading ? 'Inspecting…' : 'Analyze URL & check Scam DNA'} <ArrowRight size={16} /></CyberButton>{urlError && <div className="tool-result resources-analysis-result resources-error" role="alert"><ShieldAlert /><p>{urlError}</p></div>}{urlReview && !bundle && !dnaLoading && <div className="tool-result resources-analysis-result" role="status"><FileSearch /><div><strong>Local structure review</strong><p>Host: <code>{urlReview.host}</code> · Protocol: {urlReview.protocol}</p></div></div>}{dnaError && <div className="tool-result resources-analysis-result resources-error" role="alert"><ShieldAlert /><p>{dnaError}</p></div>}{bundle && renderRealResult(bundle)}</form>}
           {active === 'qr-code' && <div className="tool-form-block resources-form"><div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.6rem', width: '100%' }}><CyberButton className="action action--quiet" type="button" onClick={() => (cameraActive ? stopCamera() : void startCameraScan())}><Camera size={15} /> {cameraActive ? 'Stop camera' : 'Scan with camera'}</CyberButton></div>{cameraError && <p className="resources-field-note" role="alert" style={{ color: '#e08d80' }}>{cameraError}</p>}{cameraActive && <video ref={videoRef} playsInline muted style={{ width: '100%', maxHeight: '16rem', border: '1px solid var(--resource-line)', background: '#000' }} />}<label className="upload-zone resources-upload" onPointerEnter={(event) => animateUpload(event.currentTarget, true)} onPointerLeave={(event) => animateUpload(event.currentTarget, false)} onFocusCapture={(event) => animateUpload(event.currentTarget, true)} onBlurCapture={(event) => animateUpload(event.currentTarget, false)}><Upload /><strong>{qrFile || 'Choose a QR image'}</strong><span>Decoded on server (Pillow + zxing-cpp) or locally, then sent to URL &amp; Scam DNA analyzers.</span><input type="file" accept="image/*" onChange={(event) => void decodeQr(event.target.files?.[0])} /></label>{(qrLoading || dnaLoading) && <p className="resources-progress" role="status">Decoding &amp; analyzing QR payload…</p>}{qrError && <div className="tool-result resources-analysis-result resources-error" role="alert"><ShieldAlert /><p>{qrError}</p></div>}{qrText && <div className="tool-result resources-analysis-result" role="status"><Link2 /><div><strong>QR content decoded</strong><p className="resources-qr-content">{qrText}</p>{/^https?:\/\//i.test(qrText) && <CyberButton className="action action--primary" type="button" onClick={reviewQrUrl}>Open in URL Analyzer <ArrowRight size={16} /></CyberButton>}</div></div>}{dnaError && <div className="tool-result resources-analysis-result resources-error" role="alert"><ShieldAlert /><p>{dnaError}</p></div>}{bundle && renderRealResult(bundle)}</div>}
           {active === 'fake-payment' && <div className="tool-form-block resources-form"><label className="upload-zone resources-upload" onPointerEnter={(event) => animateUpload(event.currentTarget, true)} onPointerLeave={(event) => animateUpload(event.currentTarget, false)} onFocusCapture={(event) => animateUpload(event.currentTarget, true)} onBlurCapture={(event) => animateUpload(event.currentTarget, false)}><Upload /><strong>{paymentFile || 'Upload a payment screenshot'}</strong><span>Real OCR (Tesseract / Windows Native OCR / OCR.space) + inconsistency &amp; Scam DNA check.</span><input type="file" accept="image/*" onChange={(event) => void handlePaymentUpload(event.target.files?.[0])} /></label>{dnaLoading && <p className="resources-progress" role="status">Validating image &amp; running OCR extraction…</p>}{dnaError && <div className="tool-result resources-analysis-result resources-error" role="alert"><ShieldAlert /><p>{dnaError}</p></div>}{bundle && renderRealResult(bundle)}</div>}

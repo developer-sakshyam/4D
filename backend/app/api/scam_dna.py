@@ -74,6 +74,7 @@ def _report_to_dna_record(report: ScamReport, dna: ScamDNA, *, code_prefix: str 
         extracted_indicators=dict(dna.extracted_indicators or {}),
         is_demo=False,
         summary="",  # Never expose genuine private descriptions inside graph payloads.
+        source_kind="verified_incident" if report.status == "reviewed" else "community_unverified",
     )
 
 
@@ -169,14 +170,12 @@ def get_real_scam_dna_network(
     db: Annotated[Session, Depends(get_db)],
     focus_id: str | None = Query(default=None, max_length=80),
 ) -> dict[str, Any]:
-    """Build the real database-backed Scam DNA network from genuine data only.
+    """Build the real database-backed Scam DNA network from eligible community reports only.
 
-    Sources:
-    - Approved/reviewed genuine Community Reports (visible to all users, redacted)
-    - Authenticated user's OWN saved Resource Analyses (private to owner only)
+    Personal analyzer results (AnalysisRecord) remain in the user's private history
+    and never automatically populate the shared Scam DNA graph.
     Zero synthetic demo incidents and zero pending reports are ever included here.
     """
-    username = _read_session(request.cookies.get(SESSION_COOKIE), settings)
     try:
         reviewed_rows = db.execute(
             select(ScamReport, ScamDNA)
@@ -187,36 +186,6 @@ def get_real_scam_dna_network(
 
         records: list[DnaRecord] = [_report_to_dna_record(r, d) for r, d in reviewed_rows]
         own_analysis_count = 0
-
-        if username:
-            a_rows = db.scalars(
-                select(AnalysisRecord)
-                .where(AnalysisRecord.owner_username == username)
-                .order_by(AnalysisRecord.created_at.desc())
-                .limit(40)
-            ).all()
-            own_analysis_count = len(a_rows)
-            for rec in a_rows:
-                ind = dict(rec.extracted_indicators or {})
-                short_id = str(rec.id).split("-")[0].upper()[:6]
-                records.append(
-                    DnaRecord(
-                        id=f"analysis:{rec.id}",
-                        code=f"ANL-{short_id}",
-                        title=f"{rec.analysis_type.replace('_', ' ').title()}: {rec.input_summary[:48]}",
-                        category=str(ind.get("category") or "Other"),
-                        platform=rec.analysis_type.replace("_", " ").title(),
-                        district="Your private analysis",
-                        incident_date=rec.created_at.strftime("%Y-%m-%d") if rec.created_at else "",
-                        language=str(ind.get("language") or "English"),
-                        target_audience=str(ind.get("target_audience") or "general_public"),
-                        impersonation_type=ind.get("impersonation_type"),
-                        manipulation_tactics=tuple(str(t) for t in (ind.get("tactics") or [])),
-                        extracted_indicators=ind,
-                        is_demo=False,
-                        summary="",
-                    )
-                )
     except SQLAlchemyError:
         logger.exception("Failed to build real Scam DNA network")
         raise HTTPException(
@@ -242,10 +211,10 @@ def get_real_scam_dna_network(
                 "similarity_edges": 0,
             },
             "notice": (
-                "No approved genuine reports or saved analyses exist yet. "
-                "Analyze a URL/QR/screenshot in Resources while signed in, or approve a community report to populate the live network."
+                "Scam DNA intelligence is currently empty. "
+                "Relationships will appear here as eligible community scam reports are submitted."
             ),
-            "disclaimer": "Only genuine reviewed reports and your own private analyses appear here. Synthetic demo data is excluded.",
+            "disclaimer": "Only eligible community reports appear here. Personal analyzer checks and synthetic demo data are excluded.",
         }
 
     target = next((r for r in records if focus_id and r.id == focus_id), records[0])
@@ -268,8 +237,8 @@ def get_real_scam_dna_network(
             "extracted_indicators": target.extracted_indicators,
         },
         "notice": (
-            f"Showing genuine database relationships ({len(reviewed_rows)} reviewed public report"
-            f"{'' if len(reviewed_rows) == 1 else 's'} + {own_analysis_count} of your private analyses)."
+            f"Showing Scam DNA relationships from {len(reviewed_rows)} eligible community report"
+            f"{'' if len(reviewed_rows) == 1 else 's'}. Community-submitted reports are clearly distinguished from verified intelligence."
         ),
         **graph,
     }

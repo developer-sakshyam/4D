@@ -1,4 +1,4 @@
-"""Freemium billing, Asia/Kathmandu monthly scan quotas, and Nepal payment verification."""
+"""Subscription plans, entitlements, and Nepal payment verification."""
 
 from __future__ import annotations
 
@@ -14,17 +14,14 @@ from zoneinfo import ZoneInfo
 
 import httpx
 from sqlalchemy import select
-from sqlalchemy.dialects.postgresql import insert as pg_insert
-from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings
-from app.db.models import ScanIdempotencyKey, ScanUsageCounter, Subscription
+from app.db.models import Subscription
 
 logger = logging.getLogger(__name__)
 
 NEPAL_TZ = ZoneInfo("Asia/Kathmandu")
-FREE_MONTHLY_SCAN_LIMIT = 3
 
 PLANS: dict[str, dict[str, Any]] = {
     "free": {
@@ -33,10 +30,10 @@ PLANS: dict[str, dict[str, Any]] = {
         "amount_npr": 0,
         "currency": "NPR",
         "interval": "month",
-        "monthly_scan_limit": FREE_MONTHLY_SCAN_LIMIT,
+        "monthly_scan_limit": None,
         "features": [
-            "3 Scam Analyzer scans per month (resets in Asia/Kathmandu time)",
-            "Access to URL, QR, and payment screenshot analysis results",
+            "Unlimited basic URL, QR code, and payment screenshot analyses",
+            "Access to existing basic analysis results",
             "Access to public Community Reports",
             "Access to public Scam DNA intelligence",
         ],
@@ -78,17 +75,6 @@ PLANS: dict[str, dict[str, Any]] = {
 }
 
 
-def current_nepal_period(now: datetime | None = None) -> tuple[str, str]:
-    """Return (YYYY-MM billing_period, ISO next_reset_at) in Asia/Kathmandu."""
-    dt = (now or datetime.now(timezone.utc)).astimezone(NEPAL_TZ)
-    period = f"{dt.year:04d}-{dt.month:02d}"
-    if dt.month == 12:
-        next_reset = datetime(dt.year + 1, 1, 1, 0, 0, 0, tzinfo=NEPAL_TZ)
-    else:
-        next_reset = datetime(dt.year, dt.month + 1, 1, 0, 0, 0, tzinfo=NEPAL_TZ)
-    return period, next_reset.isoformat()
-
-
 def get_active_subscription(db: Session, username: str, now: datetime | None = None) -> Subscription | None:
     """Return active non-expired subscription; auto-marks expired rows as 'expired'."""
     ref_now = now or datetime.now(timezone.utc)
@@ -113,16 +99,8 @@ def get_active_subscription(db: Session, username: str, now: datetime | None = N
 
 
 def get_billing_status(db: Session, username: str, now: datetime | None = None) -> dict[str, Any]:
-    """Compute authoritative backend entitlement and monthly scan usage for a user."""
-    period, next_reset_at = current_nepal_period(now)
+    """Compute authoritative backend subscription entitlement for a user."""
     active_sub = get_active_subscription(db, username, now=now)
-    counter = db.scalar(
-        select(ScanUsageCounter).where(
-            ScanUsageCounter.username == username,
-            ScanUsageCounter.billing_period == period,
-        )
-    )
-    scans_used = int(counter.scans_used) if counter else 0
 
     if active_sub is not None:
         return {
@@ -133,14 +111,10 @@ def get_billing_status(db: Session, username: str, now: datetime | None = None) 
             "subscription_status": active_sub.status,
             "expires_at": active_sub.expires_at.isoformat() if active_sub.expires_at else None,
             "monthly_scan_limit": None,
-            "scans_used": scans_used,
             "scans_remaining": None,
-            "billing_period": period,
             "timezone": "Asia/Kathmandu",
-            "next_reset_at": next_reset_at,
         }
 
-    remaining = max(0, FREE_MONTHLY_SCAN_LIMIT - scans_used)
     return {
         "username": username,
         "plan": "free",
@@ -148,125 +122,9 @@ def get_billing_status(db: Session, username: str, now: datetime | None = None) 
         "is_premium": False,
         "subscription_status": "inactive",
         "expires_at": None,
-        "monthly_scan_limit": FREE_MONTHLY_SCAN_LIMIT,
-        "scans_used": scans_used,
-        "scans_remaining": remaining,
-        "billing_period": period,
+        "monthly_scan_limit": None,
+        "scans_remaining": None,
         "timezone": "Asia/Kathmandu",
-        "next_reset_at": next_reset_at,
-    }
-
-
-def check_idempotency_snapshot(
-    db: Session,
-    username: str,
-    idempotency_key: str | None,
-) -> dict[str, Any] | None:
-    if not idempotency_key:
-        return None
-    row = db.scalar(
-        select(ScanIdempotencyKey).where(
-            ScanIdempotencyKey.username == username,
-            ScanIdempotencyKey.idempotency_key == idempotency_key,
-        )
-    )
-    if row is not None and row.response_snapshot is not None:
-        return dict(row.response_snapshot)
-    return None
-
-
-def can_start_scan(db: Session, username: str) -> tuple[bool, dict[str, Any]]:
-    """Pre-check whether an authenticated user can start a scan right now."""
-    info = get_billing_status(db, username)
-    if info["is_premium"]:
-        return True, info
-    return (info["scans_remaining"] or 0) > 0, info
-
-
-def reserve_and_commit_completed_scan(
-    db: Session,
-    *,
-    username: str,
-    analysis_type: str,
-    analysis_id: uuid.UUID | None,
-    idempotency_key: str | None,
-    response_snapshot: dict[str, Any] | None = None,
-) -> tuple[bool, dict[str, Any]]:
-    """Atomically increment monthly scan counter AFTER analysis succeeds.
-
-    Uses PostgreSQL INSERT ... ON CONFLICT + SELECT ... FOR UPDATE to prevent race conditions
-    when simultaneous requests are submitted. Never increments on failed analyses.
-    """
-    period, next_reset_at = current_nepal_period()
-    active_sub = get_active_subscription(db, username)
-    is_premium = active_sub is not None
-
-    # Idempotency check inside the same transaction
-    if idempotency_key:
-        existing = db.scalar(
-            select(ScanIdempotencyKey).where(
-                ScanIdempotencyKey.username == username,
-                ScanIdempotencyKey.idempotency_key == idempotency_key,
-            )
-        )
-        if existing is not None:
-            return True, get_billing_status(db, username)
-
-    # Ensure counter row exists atomically
-    stmt = (
-        pg_insert(ScanUsageCounter)
-        .values(username=username, billing_period=period, scans_used=0)
-        .on_conflict_do_nothing(index_elements=["username", "billing_period"])
-    )
-    db.execute(stmt)
-    counter = db.scalar(
-        select(ScanUsageCounter)
-        .where(
-            ScanUsageCounter.username == username,
-            ScanUsageCounter.billing_period == period,
-        )
-        .with_for_update()
-    )
-    if counter is None:
-        return False, get_billing_status(db, username)
-
-    if not is_premium and counter.scans_used >= FREE_MONTHLY_SCAN_LIMIT:
-        db.rollback()
-        return False, get_billing_status(db, username)
-
-    counter.scans_used += 1
-    new_used = int(counter.scans_used)
-
-    if idempotency_key:
-        try:
-            db.add(
-                ScanIdempotencyKey(
-                    username=username,
-                    idempotency_key=idempotency_key,
-                    analysis_type=analysis_type,
-                    analysis_id=analysis_id,
-                    response_snapshot=response_snapshot,
-                )
-            )
-            db.flush()
-        except IntegrityError:
-            db.rollback()
-            return True, get_billing_status(db, username)
-
-    db.commit()
-    return True, {
-        "username": username,
-        "plan": active_sub.plan_type if active_sub else "free",
-        "plan_name": PLANS.get(active_sub.plan_type, {}).get("name", "Premium") if active_sub else "Free",
-        "is_premium": is_premium,
-        "subscription_status": active_sub.status if active_sub else "inactive",
-        "expires_at": active_sub.expires_at.isoformat() if (active_sub and active_sub.expires_at) else None,
-        "monthly_scan_limit": None if is_premium else FREE_MONTHLY_SCAN_LIMIT,
-        "scans_used": new_used,
-        "scans_remaining": None if is_premium else max(0, FREE_MONTHLY_SCAN_LIMIT - new_used),
-        "billing_period": period,
-        "timezone": "Asia/Kathmandu",
-        "next_reset_at": next_reset_at,
     }
 
 

@@ -865,7 +865,7 @@ export function CommunityPage({ isAuthenticated }: { isAuthenticated: boolean })
         </div>
       </main>
       <footer className="site-footer">
-        <a className="footer-brand" href="/">CYBERCHINO</a>
+        <a className="footer-brand" href="/">CYBERचिनो</a>
         <span>CYBERSECURITY / DIGITAL SAFETY</span>
         <a className="footer-top" href="/#top">BACK TO TOP ↑</a>
       </footer>

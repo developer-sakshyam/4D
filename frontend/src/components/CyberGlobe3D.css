@@ -1,11 +1,13 @@
 .cyber-globe-3d {
   position: relative;
   width: 100%;
+  max-width: 100%;
   aspect-ratio: 1 / 1;
-  max-height: 31rem;
+  max-height: 30rem;
   border: 1px solid var(--line-strong, rgba(236, 238, 231, 0.16));
   background: radial-gradient(circle at 50% 48%, rgba(179, 199, 146, 0.08) 0%, rgba(18, 21, 18, 0.96) 68%);
   overflow: hidden;
+  box-sizing: border-box;
 }
 
 .cyber-globe-3d canvas {

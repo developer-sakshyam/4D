@@ -30,7 +30,7 @@ export async function askSafetyAssistant(messages: AssistantMessage[], signal?: 
   const body = await response.json().catch(() => ({})) as AssistantReply & { detail?: string }
   if (!response.ok) {
     const retryable = response.status !== 402 && response.status !== 503 && response.status !== 401
-    throw new AssistantRequestError(body.detail ?? 'CYBERCHINO is temporarily unavailable. Please try again.', retryable)
+    throw new AssistantRequestError(body.detail ?? 'CYBERचिनो is temporarily unavailable. Please try again.', retryable)
   }
   return body
 }
@@ -51,11 +51,11 @@ export async function streamSafetyAssistant(
   if (!response.ok) {
     const errBody = await response.json().catch(() => ({})) as { detail?: string }
     const retryable = response.status !== 402 && response.status !== 503 && response.status !== 401
-    throw new AssistantRequestError(errBody.detail ?? 'CYBERCHINO is temporarily unavailable. Please try again.', retryable)
+    throw new AssistantRequestError(errBody.detail ?? 'CYBERचिनो is temporarily unavailable. Please try again.', retryable)
   }
 
   if (!response.body) {
-    throw new AssistantRequestError('CYBERCHINO is temporarily unreachable. Please try again.', true)
+    throw new AssistantRequestError('CYBERचिनो is temporarily unreachable. Please try again.', true)
   }
 
   const reader = response.body.getReader()

@@ -103,10 +103,10 @@ export function SitePreloader() {
       <div className="site-preloader__panel site-preloader__panel--right" />
       <div className="site-preloader__logo">
         <span className="site-preloader__mark">
-          <img src={officialLogo} alt="CYBERCHINO logo" />
+          <img src={officialLogo} alt="CYBERचिनो logo" />
         </span>
         <span className="site-preloader__wordmark">
-          CYBERCHINO
+          CYBERचिनो
         </span>
       </div>
     </div>

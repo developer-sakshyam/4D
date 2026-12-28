@@ -39,11 +39,11 @@ export function PageHeader({ activeHref, theme, themeToggle, sessionReady = true
 
   return (
     <header className={`site-header${scrolled ? ' site-header--solid' : ''}`}>
-      <a className="brand-lockup" href="/" aria-label="CYBERCHINO, home">
+      <a className="brand-lockup" href="/" aria-label="CYBERचिनो, home">
         <span className="brand-mark" aria-hidden="true">
           <img src={officialLogo} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }} />
         </span>
-        <span className="brand-wordmark">CYBERCHINO</span>
+        <span className="brand-wordmark">CYBERचिनो</span>
       </a>
 
       <div className="main-nav-layout">

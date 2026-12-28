@@ -77,7 +77,7 @@
 }
 
 .login-wordmark b { color: var(--login-brand-accent); font-weight: 650; }
-.login-wordmark__mark { display: grid; width: 4.2rem; height: 4.2rem; place-items: center; padding: .22rem; border: 1px solid rgba(199,240,120,.55); background: #f5f5f5; color: var(--login-brand-accent); }
+.login-wordmark__mark { display: grid; width: 4.2rem; height: 4.2rem; place-items: center; padding: 0; border: 0; background: transparent; }
 .login-wordmark:focus-visible { outline: 3px solid var(--login-brand-accent); outline-offset: 4px; }
 
 .login-brand-copy { align-self: center; padding-block: clamp(1rem, 3vh, 2.5rem); }

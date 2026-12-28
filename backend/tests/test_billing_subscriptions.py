@@ -19,12 +19,10 @@ from pydantic import SecretStr
 from app.core.config import Settings
 from app.db.models import Subscription
 from app.services.billing_service import (
-    FREE_MONTHLY_SCAN_LIMIT,
-    NEPAL_TZ,
     PLANS,
     _esewa_signature,
-    current_nepal_period,
     get_active_subscription,
+    get_billing_status,
     initiate_nepal_checkout,
     verify_nepal_payment,
 )
@@ -47,20 +45,20 @@ def _settings_esewa() -> Settings:
     )
 
 
-def test_nepal_billing_period_and_rollover():
-    dec_utc = datetime(2026, 12, 31, 18, 10, 0, tzinfo=timezone.utc)  # 2026-12-31 23:55 NPT
-    period, next_reset = current_nepal_period(dec_utc)
-    assert period == "2026-12"
-    assert next_reset.startswith("2027-01-01T00:00:00+05:45")
+def test_free_plan_has_unlimited_basic_analyses():
+    assert PLANS["free"]["monthly_scan_limit"] is None
+    assert "unlimited" in PLANS["free"]["features"][0].lower()
 
-    jan_utc = datetime(2026, 12, 31, 18, 20, 0, tzinfo=timezone.utc)  # 2027-01-01 00:05 NPT
-    period2, next_reset2 = current_nepal_period(jan_utc)
-    assert period2 == "2027-01"
-    assert next_reset2.startswith("2027-02-01T00:00:00+05:45")
+    db = MagicMock()
+    db.scalars.return_value.all.return_value = []
+    status = get_billing_status(db, "aayush")
+    assert status["plan"] == "free"
+    assert status["is_premium"] is False
+    assert status["monthly_scan_limit"] is None
+    assert status["scans_remaining"] is None
 
 
-def test_plan_catalog_pricing_and_limits():
-    assert FREE_MONTHLY_SCAN_LIMIT == 3
+def test_plan_catalog_pricing():
     assert PLANS["free"]["amount_npr"] == 0
     assert PLANS["premium_monthly"]["amount_npr"] == 199
     assert PLANS["premium_yearly"]["amount_npr"] == 1199
@@ -165,8 +163,8 @@ def test_esewa_verification_rejects_bad_signature_and_accepts_valid_idempotently
 
 if __name__ == "__main__":
     tests = [
-        test_nepal_billing_period_and_rollover,
-        test_plan_catalog_pricing_and_limits,
+        test_free_plan_has_unlimited_basic_analyses,
+        test_plan_catalog_pricing,
         test_unconfigured_gateway_refuses_checkout,
         test_expired_subscription_reverts_and_marks_expired,
         test_esewa_verification_rejects_bad_signature_and_accepts_valid_idempotently,

@@ -44,7 +44,7 @@ function App() {
   const activeSection = getActiveSection(path)
 
   useEffect(() => {
-    document.title = `${activeSection.label} · CYBERCHINO`
+    document.title = `${activeSection.label} · CYBERचिनो`
   }, [activeSection.label])
 
   useEffect(() => {

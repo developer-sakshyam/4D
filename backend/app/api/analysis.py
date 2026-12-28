@@ -17,11 +17,6 @@ from app.api.demo import SESSION_COOKIE, _read_session, require_demo_user
 from app.core.config import Settings, get_settings
 from app.db.models import AnalysisRecord, ScamDNA, ScamReport
 from app.db.session import get_db
-from app.services.billing_service import (
-    can_start_scan,
-    check_idempotency_snapshot,
-    reserve_and_commit_completed_scan,
-)
 from app.services.image_security import validate_and_read_image
 from app.services.ocr_service import analyze_payment_screenshot
 from app.services.qr_service import decode_qr_image_bytes
@@ -42,12 +37,13 @@ def _optional_user(request: Request, settings: Settings) -> str | None:
 def _load_real_intelligence_pool(
     db: Session,
     *,
-    owner_username: str | None,
+    owner_username: str | None = None,
     exclude_analysis_id: uuid.UUID | None = None,
 ) -> tuple[list[DnaRecord], int, int]:
-    """Load ONLY genuine reviewed reports + (if signed in) user's own analyses.
+    """Load ONLY eligible community reports with Scam DNA records.
 
-    Never includes synthetic demo incidents or pending/other users' private records.
+    Personal analyzer results (AnalysisRecord) remain in the user's private history
+    and never automatically enter the shared Scam DNA intelligence pool.
     """
     reviewed_rows = db.execute(
         select(ScamReport, ScamDNA)
@@ -79,38 +75,7 @@ def _load_real_intelligence_pool(
             )
         )
 
-    own_analyses_count = 0
-    if owner_username:
-        query = select(AnalysisRecord).where(AnalysisRecord.owner_username == owner_username)
-        if exclude_analysis_id is not None:
-            query = query.where(AnalysisRecord.id != exclude_analysis_id)
-        rows = db.scalars(query.order_by(AnalysisRecord.created_at.desc()).limit(50)).all()
-        own_analyses_count = len(rows)
-        for rec in rows:
-            ind = dict(rec.extracted_indicators or {})
-            short_id = str(rec.id).split("-")[0].upper()[:6]
-            pool.append(
-                DnaRecord(
-                    id=f"analysis:{rec.id}",
-                    code=f"ANL-{short_id}",
-                    title=f"{rec.analysis_type.replace('_', ' ').title()}: {rec.input_summary[:48]}",
-                    category=str(ind.get("category") or "Other"),
-                    platform=rec.analysis_type.replace("_", " ").title(),
-                    district="Your saved analysis",
-                    incident_date=rec.created_at.strftime("%Y-%m-%d") if rec.created_at else "",
-                    language=str(ind.get("language") or "English"),
-                    target_audience=str(ind.get("target_audience") or "general_public"),
-                    impersonation_type=ind.get("impersonation_type"),
-                    manipulation_tactics=tuple(str(t) for t in (ind.get("tactics") or [])),
-                    extracted_indicators=ind,
-                    is_demo=False,
-                    summary="",
-                    source_kind="own_analysis",
-                    source_risk_level=rec.risk_level,
-                )
-            )
-
-    return pool, len(reviewed_rows), own_analyses_count
+    return pool, len(reviewed_rows), 0
 
 
 def _persist_and_match(
@@ -252,30 +217,6 @@ class UrlAnalyzeRequest(BaseModel):
     url: str = Field(min_length=4, max_length=2048)
 
 
-def _require_scan_quota(db: Session, owner_username: str | None, idempotency_key: str | None = None) -> dict[str, Any] | None:
-    """Enforce monthly free scan limit server-side. Returns cached snapshot on duplicate idempotency key."""
-    if not owner_username:
-        return None
-    cached = check_idempotency_snapshot(db, owner_username, idempotency_key)
-    if cached is not None:
-        return cached
-    allowed, billing_info = can_start_scan(db, owner_username)
-    if not allowed:
-        raise HTTPException(
-            status_code=status.HTTP_402_PAYMENT_REQUIRED,
-            detail={
-                "code": "FREE_SCAN_LIMIT_REACHED",
-                "message": (
-                    f"You have used all {billing_info['monthly_scan_limit']} free Scam Analyzer scans "
-                    f"for {billing_info['billing_period']} ({billing_info['timezone']}). "
-                    "Upgrade to Premium for unlimited scans or wait for the monthly reset."
-                ),
-                "billing": billing_info,
-            },
-        )
-    return None
-
-
 @router.post("/analyze/url")
 def analyze_url_endpoint(
     body: UrlAnalyzeRequest,
@@ -285,10 +226,6 @@ def analyze_url_endpoint(
 ) -> dict[str, Any]:
     """Perform SSRF-safe real URL inspection + Scam DNA matching + history persistence."""
     owner = _optional_user(request, settings)
-    idem_key = request.headers.get("X-Idempotency-Key") or None
-    cached = _require_scan_quota(db, owner, idem_key)
-    if cached is not None:
-        return cached
 
     try:
         url_result = analyze_url(body.url)
@@ -324,24 +261,7 @@ def analyze_url_endpoint(
         va["risk_index"] = min(100, max(va.get("risk_index") or 0, dna_score))
         va["risk_index_label"] = "Evidence Signal Index (not fraud probability)"
 
-    response_payload = {**dna_bundle, "url_analysis": url_result, "visual_analytics": va}
-    if owner:
-        saved_uuid = uuid.UUID(dna_bundle["analysis_id"]) if dna_bundle.get("analysis_id") else None
-        allowed, billing_info = reserve_and_commit_completed_scan(
-            db,
-            username=owner,
-            analysis_type="url",
-            analysis_id=saved_uuid,
-            idempotency_key=idem_key,
-            response_snapshot={**response_payload, "billing": None},
-        )
-        if not allowed:
-            raise HTTPException(
-                status_code=status.HTTP_402_PAYMENT_REQUIRED,
-                detail={"code": "FREE_SCAN_LIMIT_REACHED", "message": "Monthly free scan limit reached.", "billing": billing_info},
-            )
-        response_payload["billing"] = billing_info
-    return response_payload
+    return {**dna_bundle, "url_analysis": url_result, "visual_analytics": va}
 
 
 def _classify_qr_payload(payload: str) -> str:
@@ -369,10 +289,6 @@ async def analyze_qr_endpoint(
     image_meta: dict[str, Any] | None = None
     payload = decoded_payload.replace("\x00", "").strip()
     owner = _optional_user(request, settings)
-    idem_key = request.headers.get("X-Idempotency-Key") or None
-    cached = _require_scan_quota(db, owner, idem_key)
-    if cached is not None:
-        return cached
 
     if file is not None and file.filename:
         try:
@@ -464,22 +380,6 @@ async def analyze_qr_endpoint(
             "indicator_categories": ind_cats,
         },
     }
-    if owner:
-        saved_uuid = uuid.UUID(dna_bundle["analysis_id"]) if dna_bundle.get("analysis_id") else None
-        allowed, billing_info = reserve_and_commit_completed_scan(
-            db,
-            username=owner,
-            analysis_type="qr",
-            analysis_id=saved_uuid,
-            idempotency_key=idem_key,
-            response_snapshot={**qr_response, "billing": None},
-        )
-        if not allowed:
-            raise HTTPException(
-                status_code=status.HTTP_402_PAYMENT_REQUIRED,
-                detail={"code": "FREE_SCAN_LIMIT_REACHED", "message": "Monthly free scan limit reached.", "billing": billing_info},
-            )
-        qr_response["billing"] = billing_info
     return qr_response
 
 
@@ -492,10 +392,6 @@ async def analyze_payment_screenshot_endpoint(
 ) -> dict[str, Any]:
     """Validate uploaded screenshot bytes, run real OCR, check duplicate txn refs, and match Scam DNA."""
     owner = _optional_user(request, settings)
-    idem_key = request.headers.get("X-Idempotency-Key") or None
-    cached = _require_scan_quota(db, owner, idem_key)
-    if cached is not None:
-        return cached
 
     try:
         data, ext, content_type = await validate_and_read_image(file)
@@ -604,22 +500,6 @@ async def analyze_payment_screenshot_endpoint(
             "signal_bars": signal_bars,
         },
     }
-    if owner:
-        saved_uuid = uuid.UUID(dna_bundle["analysis_id"]) if dna_bundle.get("analysis_id") else None
-        allowed, billing_info = reserve_and_commit_completed_scan(
-            db,
-            username=owner,
-            analysis_type="payment_screenshot",
-            analysis_id=saved_uuid,
-            idempotency_key=idem_key,
-            response_snapshot={**pay_response, "billing": None},
-        )
-        if not allowed:
-            raise HTTPException(
-                status_code=status.HTTP_402_PAYMENT_REQUIRED,
-                detail={"code": "FREE_SCAN_LIMIT_REACHED", "message": "Monthly free scan limit reached.", "billing": billing_info},
-            )
-        pay_response["billing"] = billing_info
     return pay_response
 
 

@@ -350,11 +350,8 @@ export interface BillingStatus {
   subscription_status: 'inactive' | 'pending' | 'active' | 'expired' | 'cancelled' | 'failed'
   expires_at: string | null
   monthly_scan_limit: number | null
-  scans_used: number
   scans_remaining: number | null
-  billing_period: string
   timezone: string
-  next_reset_at: string
 }
 
 export interface BillingPlan {

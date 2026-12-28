@@ -312,12 +312,12 @@ export function ScamDnaPage() {
                 <span className="dna-brief__tag" style={{ color: 'var(--dna-accent)' }}>REAL DB ONLY</span>
               </div>
               <div className="dna-brief__row">
-                <span>Reviewed public reports</span>
+                <span>Intelligence records</span>
                 <strong>{network ? network.counts.reviewed_reports : '…'}</strong>
               </div>
               <div className="dna-brief__row">
-                <span>Your private analyses</span>
-                <strong>{network ? network.counts.own_analyses : '…'}</strong>
+                <span>Connected relationships</span>
+                <strong>{network ? network.summary.exact_edges + network.summary.similarity_edges : '…'}</strong>
               </div>
               <div className="dna-brief__row">
                 <span>Synthetic demo data</span>
@@ -383,9 +383,9 @@ export function ScamDnaPage() {
                 ) : !network || network.nodes.length === 0 ? (
                   <div className="dna-graph-empty">
                     <FileSearch size={26} />
-                    <h3>No real intelligence records yet</h3>
+                    <h3>Scam DNA intelligence is currently empty</h3>
                     <p>
-                      Sign in and analyze a suspicious URL, QR code, or payment screenshot in <a href="/resources" style={{ color: 'var(--dna-accent)', textDecoration: 'underline' }}>Resources</a>, or approve a genuine report in Community Reports to populate the live graph.
+                      Scam DNA intelligence will grow as eligible community scam reports are submitted in <a href="/community-reports" style={{ color: 'var(--dna-accent)', textDecoration: 'underline' }}>Community Reports</a>. Personal analyzer checks remain private and are not added automatically.
                     </p>
                   </div>
                 ) : network.edges.length === 0 ? (
@@ -393,7 +393,7 @@ export function ScamDnaPage() {
                     <Info size={26} />
                     <h3>No matching connections found yet</h3>
                     <p>
-                      Your database has {network.counts.reviewed_reports} approved report(s) and {network.counts.own_analyses} saved analysis record(s), with no shared identifiers or strong pattern overlaps yet.
+                      There are currently {network.counts.reviewed_reports} eligible intelligence record(s), with no shared identifiers or pattern overlaps yet.
                     </p>
                   </div>
                 ) : (
@@ -542,7 +542,7 @@ export function ScamDnaPage() {
                       )}
                     </>
                   ) : (
-                    <p className="dna-inspector__summary">Submit a URL, QR, or screenshot check in Resources while signed in, or approve a community report, to inspect real relationships here.</p>
+                    <p className="dna-inspector__summary">Scam DNA intelligence will grow as eligible community reports are submitted. Click any node or edge once relationships appear.</p>
                   )}
                   <p className="dna-inspector__caveat">
                     Similarity does not establish that two incidents share the same criminal or organization.
@@ -629,7 +629,7 @@ export function ScamDnaPage() {
         </div>
       </main>
       <footer className="site-footer">
-        <a className="footer-brand" href="/">CYBERCHINO</a>
+        <a className="footer-brand" href="/">CYBERचिनो</a>
         <span>CYBERSECURITY / DIGITAL SAFETY</span>
         <a className="footer-top" href="/#top">BACK TO TOP ↑</a>
       </footer>

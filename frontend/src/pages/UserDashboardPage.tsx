@@ -164,19 +164,19 @@ export function UserDashboardPage({ user }: { user: DemoUser }) {
               </div>
               {billing && (
                 <div className="dash-session-card__row">
-                  <span>Plan &amp; quota</span>
+                  <span>Plan</span>
                   <strong>
                     {billing.is_premium
                       ? `${billing.plan_name.toUpperCase()} · UNLIMITED`
-                      : `FREE · ${billing.scans_used}/${billing.monthly_scan_limit ?? 3} USED`}
+                      : 'FREE · UNLIMITED BASIC'}
                   </strong>
                 </div>
               )}
-              {billing && (
+              {billing && billing.is_premium && billing.expires_at && (
                 <div className="dash-session-card__row">
-                  <span>{billing.is_premium ? 'Expires' : 'Resets (NPT)'}</span>
+                  <span>Expires</span>
                   <strong>
-                    {new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'Asia/Kathmandu' }).format(new Date(billing.is_premium && billing.expires_at ? billing.expires_at : billing.next_reset_at))}
+                    {new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'Asia/Kathmandu' }).format(new Date(billing.expires_at))}
                   </strong>
                 </div>
               )}
@@ -463,7 +463,7 @@ export function UserDashboardPage({ user }: { user: DemoUser }) {
         </div>
       </main>
       <footer className="site-footer">
-        <a className="footer-brand" href="/">CYBERCHINO</a>
+        <a className="footer-brand" href="/">CYBERचिनो</a>
         <span>CYBERSECURITY / DIGITAL SAFETY</span>
         <a className="footer-top" href="/#top">BACK TO TOP ↑</a>
       </footer>

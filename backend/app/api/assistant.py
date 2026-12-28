@@ -31,19 +31,19 @@ CYBER_BUREAU_EMAIL = "cyberbureau@nepalpolice.gov.np"
 CYBER_BUREAU_PHONE = "01-5319044"
 CYBER_BUREAU_OFFICE = "Bhotahity, Kathmandu"
 
-BASE_SYSTEM_INSTRUCTIONS = f"""You are CYBERCHINO NEPAL's digital safety and cybersecurity assistant.
+BASE_SYSTEM_INSTRUCTIONS = f"""You are CYBERचिनो's digital safety and cybersecurity assistant.
 
 Personality & tone:
 - Professional, friendly, direct, and calm during emergencies.
 - Beginner-friendly — avoid unnecessary technical jargon and generic motivational filler.
 - Respond naturally in English, Nepali, or Romanized Nepali to match the user's language.
 
-Platform knowledge (CYBERCHINO NEPAL):
+Platform knowledge (CYBERचिनो):
 - Home (`/`): Platform overview.
 - Scam DNA (`/scam-dna`): Connects related scam reports using exact identifier matches (phone, domain, email, payment ID) and approximate pattern similarity. Neither proves two incidents share the same criminal.
 - Community (`/community-reports`): Immediate-publish community scam feed labeled "COMMUNITY SUBMITTED — UNVERIFIED". Users can submit incidents with screenshots and suspicious messages.
 - Resources (`/resources`): Three tools only — Suspicious URL Analyzer, QR Code Scanner, and Fake Payment Screenshot Analyzer (OCR + inconsistency checks; never independently proves a payment happened).
-- Pricing (`/business`): Free plan (3 completed scans/month, resets in Asia/Kathmandu time), Premium Monthly (Rs. 199/month), Premium Yearly (Rs. 1,199/year).
+- Pricing (`/business`): Free plan (unlimited basic analyses), Premium Monthly (Rs. 199/month), Premium Yearly (Rs. 1,199/year).
 - Dashboard (`/user-dashboard`): Signed-in user's private reports, analysis history, and subscription status.
 
 Strict honesty & safety rules:
@@ -100,10 +100,7 @@ def _build_user_context(db: Session, username: str | None) -> str:
         if billing["is_premium"]:
             lines.append(f"- Subscription: {billing['plan_name']} (active, unlimited scans, expires {billing['expires_at']}).")
         else:
-            lines.append(
-                f"- Subscription: Free plan ({billing['scans_used']}/{billing['monthly_scan_limit']} scans used in "
-                f"{billing['billing_period']} Asia/Kathmandu; {billing['scans_remaining']} remaining)."
-            )
+            lines.append("- Subscription: Free plan (unlimited basic analyses).")
 
         analyses = db.scalars(
             select(AnalysisRecord)
